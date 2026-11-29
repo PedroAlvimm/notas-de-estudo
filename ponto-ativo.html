@@ -462,7 +462,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
           <tr><td>pytest + GitHub Actions</td><td>Testes a cada push</td><td>Os testes rápidos usam dublês no lugar dos modelos. Os de integração ficam marcados e não rodam no CI.</td></tr>
         </table>
       </div>
-      <p class="note">Como cada uma foi escolhida, com as alternativas e os números: folha <b>Escolhas</b>, logo depois desta.</p>
+      <p class="note">Como cada uma foi escolhida, com as alternativas e os números: folha <b>Escolhas</b>, logo depois desta. As outras medições (fontes e modelos não escolhidos) estão na folha <b>Como medimos</b>.</p>
     </section>
 
     <section>
@@ -606,7 +606,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
         <li><b>Por que o 12B e não o 26B:</b> o 26B não cabe nos 24 GB da GPU do Mac e roda quase todo na CPU. O 12B ocupa uns 8 GB e roda inteiro na GPU. No computador pessoal, com mais memória, o 26B funciona. <span class="pill hi">no projeto</span></li>
         <li><b>Detalhe que custou tempo:</b> o Gemma 4 tem modo de raciocínio, que gastava todo o limite de tokens e devolvia resposta vazia. A solução foi enviar <span class="mono">"think": false</span>. <span class="pill hi">no projeto</span></li>
         <li><b>A barra do mapa usa outro modelo:</b> ela só classifica a pergunta, então um modelo menor pode servir. O <span class="mono">rotas.py</span> mede o acerto e o tempo de cada candidato. <span class="pill hi">no projeto</span></li>
-        <li><b>APIs (GPT, Claude, Gemini):</b> respondem melhor e mais rápido, mas são pagas, mandam a pergunta e os trechos para fora e dependem de internet. Outros modelos locais (Qwen 3, Llama 3.1 8B, Mistral) só valeriam se passassem no mesmo portão. <span class="pill">critério geral</span></li>
+        <li><b>APIs (GPT, Claude, Gemini):</b> respondem melhor e mais rápido, mas são pagas, mandam a pergunta e os trechos para fora e dependem de internet. Outros modelos locais só valeriam se passassem no mesmo portão. O <span class="mono">qwen3:14b</span> passou em 12/11, mas o gemma foi mais completo (folha Como medimos, M.2). <span class="pill">critério geral</span></li>
       </ul>
     </section>
 
@@ -620,6 +620,116 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
           <li>Em todos: <b>mesmas perguntas, mesmo portão, números anotados</b>.</li>
         </ul>
       </div>
+    </section>
+
+  </div>
+
+  <footer class="foot">
+    <span>Pedro Alvim · Notas de estudo · PontoAtivo</span>
+    <span class="sig">Pedro Alvim</span>
+  </footer>
+</article>
+
+<!-- ===================== COMO MEDIMOS ===================== -->
+<article class="sheet">
+  <header class="head">
+    <h1>Como medimos as fontes e os modelos</h1>
+    <div class="page-tag">Avaliações</div>
+  </header>
+  <p class="lede">A folha Escolhas mostra as trocas que entraram no projeto. Aqui ficam as outras medições: o quanto cada fonte serve ao RAG e os testes com modelos que não foram escolhidos. Todos os números vêm do repositório do grupo.</p>
+
+  <div class="grid">
+
+    <section class="full">
+      <h2><span class="n">M.1</span>Aprovada não quer dizer útil <span class="date">12/11</span></h2>
+      <p>A aprovação da curadoria (seção 1.1) confere a <b>procedência</b>. Em 12/11 cada uma das 24 fontes foi classificada pelo que consegue sustentar numa resposta sobre o DF (<span class="mono">docs/rag/fontes.md</span>):</p>
+      <div class="inner2">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Grupo</th><th>Fontes</th><th>Trechos</th><th>Do índice</th></tr>
+            <tr><td class="green">A. Atende: do DF, do tema, com data</td><td>8</td><td>156</td><td>29%</td></tr>
+            <tr><td>B. Atende com ressalva: vencida ou sem data</td><td>4</td><td>67</td><td>13%</td></tr>
+            <tr><td>C. Contexto nacional</td><td>9</td><td>295</td><td>55%</td></tr>
+            <tr><td class="red">D. Baixo valor</td><td>3</td><td>15</td><td>3%</td></tr>
+          </table>
+        </div>
+        <ul class="dots">
+          <li><b>Métricas usadas:</b> se a fonte é do DF, se trata do tema, a data, a atualidade pela regra do sistema, quantos trechos ocupa e quais perguntas da avaliação dependem dela.</li>
+          <li><b>Regra de atualidade:</b> horários, vagas e inscrições são revistos a cada 180 dias, normas a cada 730 e o resto a cada 365.</li>
+        </ul>
+      </div>
+      <ul class="dots">
+        <li><b>Achado principal:</b> as fontes nacionais ocupam <b>58% do índice</b> (308 de 533 trechos) e competem na busca com as do DF. As três maiores (Lei Geral do Esporte, "Quero ser atleta" do CPB e Lei Brasileira de Inclusão) não respondem nenhuma pergunta específica do DF.</li>
+        <li><b>Aprovada ≠ vigente:</b> o edital de matrícula de 2025 e os horários de 2022 estão vencidos pela regra do próprio sistema.</li>
+      </ul>
+      <p class="note">Recomendação ainda não aplicada: tirar o grupo D (organograma da SEL, notícia de aplicativo e plano de 2021) e decidir se as leis nacionais ficam. Nenhuma fonte saiu: a avaliação de 12/11 usou as 24.</p>
+    </section>
+
+    <section class="full">
+      <h2><span class="n">M.2</span>gemma4:12b × qwen3:14b <span class="date">12/11</span> <span class="pill hi">no projeto</span></h2>
+      <p>Mesmas perguntas, mesmo índice e mesmo Mac M4. Só o LLM mudou, então a busca entregou os mesmos trechos aos dois. A busca ainda era o MiniLM, com 5 trechos por pergunta.</p>
+      <div class="inner2">
+        <div class="table-wrap">
+          <table>
+            <tr><th>18 perguntas do RAG</th><th>gemma4:12b</th><th>qwen3:14b</th></tr>
+            <tr><td>Portão de qualidade</td><td>passou</td><td>passou</td></tr>
+            <tr><td>Recall, fontes, citações, suporte factual</td><td>1,00</td><td>1,00</td></tr>
+            <tr><td>Afirmações sem suporte</td><td>0</td><td>0</td></tr>
+            <tr><td>Abstenções certas</td><td>5 de 5</td><td>5 de 5</td></tr>
+            <tr><td>Cobertura da resposta esperada</td><td class="green">0,61</td><td>0,58</td></tr>
+            <tr><td>Tempo médio por resposta</td><td class="green">78 s</td><td>87 s</td></tr>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>22 perguntas da barra do mapa</th><th>gemma4:12b</th><th>qwen3:14b</th></tr>
+            <tr><td>Rotas certas</td><td class="green">22</td><td>21</td></tr>
+            <tr><td>Tempo médio</td><td>7,5 s</td><td class="green">4,2 s</td></tr>
+          </table>
+        </div>
+      </div>
+      <ul class="dots">
+        <li><b>Empate em segurança:</b> nenhum dos dois inventou, citou errado ou deixou de se abster.</li>
+        <li><b>O que decidiu:</b> na pergunta sobre as regiões com Centro Olímpico, o qwen citou só Ceilândia, quando são 11. Ele também errou "tem vaga?": mandou para Dúvidas em vez de pedir mais informação.</li>
+        <li><b>Escolha:</b> gemma4:12b no Mac.</li>
+      </ul>
+      <p class="note">Limites: uma execução por modelo, em horários diferentes, e a leitura das respostas divergentes foi feita por IA, com revisão humana pendente. O gemma4:26b, padrão no computador pessoal, nunca completou uma avaliação inteira.</p>
+    </section>
+
+    <section class="full">
+      <h2><span class="n">M.3</span>Três modelos com os mesmos trechos <span class="date">10/11</span></h2>
+      <p>Experimento da Victoria (<span class="mono">experimentos/experimento-rag/</span>): 20 perguntas, 5 trechos por pergunta e <b>60 respostas</b>, lidas uma a uma. A avaliação é qualitativa: não há nota nem taxa de acerto.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Modelo</th><th>Como se saiu</th></tr>
+          <tr><td>Gemini 3.5 Flash-Lite (API)</td><td class="green">Melhor consistência: separa programas e espaços, usa as listas que estão nos trechos e reconhece o que falta.</td></tr>
+          <tr><td><span class="mono">qwen3:8b</span></td><td>Útil, mas atribui coisas à entidade errada: equipamentos da região ao COP, regras dos COPs à Escola Paralímpica e ao Semear.</td></tr>
+          <tr><td><span class="mono">llama3.2:3b</span></td><td class="red">Recusa mesmo com a resposta nos trechos (regiões com COP, calçadas do PEC de Ceilândia, PECs do Plano Piloto) e inventa um procedimento no paradesporto.</td></tr>
+        </table>
+      </div>
+      <p class="why"><b>Lição:</b> separar erro de busca de erro de geração. Quando os trechos não têm a resposta, inventar é erro do modelo; quando têm e ele recusa, também. Antes de calcular percentuais, falta definir uma rubrica (correção, completude, entidade certa, citações, datas e abstenção).</p>
+      <p class="note">O Gemini respondeu bem, mas não entrou no projeto: é pago e manda a pergunta e os trechos para fora (folha Escolhas, E.4).</p>
+    </section>
+
+    <section>
+      <h2><span class="n">M.4</span>Modelos de 8B como revisores <span class="date">19/11</span></h2>
+      <p>Na demonstração da Validação (Cibelly), com revisão feita pelo modelo:</p>
+      <ul class="dots">
+        <li><span class="mono">qwen3:8b</span> e <span class="mono">llama3.1:8b</span> reprovaram até uma declaração honesta de lacuna.</li>
+        <li>O <span class="mono">llama3.1:8b</span> levou a Análise a trocar "é gratuita" por "era gratuita em 2026, mas pode ter mudado".</li>
+      </ul>
+      <p class="note">O gemma4:12b não estava instalado naquela máquina. Falta repetir com ele antes de concluir sobre a revisão pelo modelo.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">M.5</span>O que ainda não foi medido</h2>
+      <ul class="dots">
+        <li>A barra do mapa com um modelo menor: o <span class="mono">rotas.py</span> compara <span class="mono">gemma4:12b</span> e <span class="mono">qwen3:4b</span>, mas o resultado não está no repositório.</li>
+        <li>O gemma4:26b numa avaliação completa.</li>
+        <li>A comparação gemma × qwen com o E5, que entrou depois (17/11).</li>
+        <li>A precisão da leitura de cartazes (semana 4).</li>
+      </ul>
+      <p class="note">Essas avaliações são feitas no Mac, não no PC com Windows.</p>
     </section>
 
   </div>
@@ -645,7 +755,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
       <p>Antes de qualquer código: uma planilha com cada fonte, a URL, o arquivo local, as notas e as limitações.</p>
       <ul class="dots">
         <li>Meta: pelo menos <b>20 fontes reais e distintas</b>. Hoje são 25, de órgãos do governo do DF e de entidades como o CPB.</li>
-        <li>Cada uma recebe um status: só entram as <b>Aprovadas</b> ou <b>Aprovadas com ressalvas</b>.</li>
+        <li>Cada uma recebe um status: só entram as <b>Aprovadas</b> ou <b>Aprovadas com ressalvas</b>. Em 12/11 veio uma segunda triagem, pelo quanto cada fonte serve ao DF (folha Como medimos, M.1).</li>
         <li>Um script baixa de novo todas as cópias locais, para dar para refazer tudo.</li>
       </ul>
       <p class="why"><b>Por quê:</b> o RAG só é tão bom quanto a base. Uma fonte sem origem não entra, porque depois não há como citar.</p>
@@ -884,6 +994,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
       <p>A barra só <b>classifica</b> a pergunta (mapa, documentos, dúvidas, fora do escopo ou esclarecer), então pode usar um modelo menor e mais rápido que o das dúvidas (<span class="mono">PONTOATIVO_OLLAMA_MODEL_MAPA</span>).</p>
       <p>Para escolher, o <span class="mono">rotas.py</span> compara modelos pelo acerto e pelo tempo:</p>
       <pre class="sql">python -m pontoativo_rag.rotas --modelos gemma4:12b qwen3:4b</pre>
+      <p class="note">O resultado do qwen3:4b não está no repositório. Na comparação de 12/11, o qwen3:14b classificou em 4,2 s contra 7,5 s do gemma, com uma rota errada (M.2).</p>
     </section>
 
     <section>
