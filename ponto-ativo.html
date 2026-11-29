@@ -376,16 +376,17 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
       <div class="stats">
         <div class="stat"><b>3.898</b><span>locais no mapa, com 798 parquinhos</span></div>
         <div class="stat"><b>25</b><span>documentos oficiais na base do assistente</span></div>
-        <div class="stat"><b>22</b><span>módulos Python em <span class="mono">src/pontoativo_rag/</span></span></div>
-        <div class="stat"><b>19</b><span>arquivos de testes, rodando no GitHub Actions</span></div>
+        <div class="stat"><b>36</b><span>módulos Python em <span class="mono">src/pontoativo_rag/</span>, 10 deles em <span class="mono">agentes/</span></span></div>
+        <div class="stat"><b>32</b><span>arquivos de testes, rodando no GitHub Actions</span></div>
       </div>
       <div class="inner2">
         <ul class="dots">
           <li><b>Mapa:</b> PECs, COPs, quadras, campos, praças, parques, parquinhos, clubes e paradesporto, com filtros. Feito com Leaflet e agrupamento de pinos.</li>
-          <li><b>Encontros:</b> agenda em que a pessoa marca uma atividade (dupla, trio ou grupo), escolhe o nível e outras confirmam vaga.</li>
+          <li><b>Encontros:</b> agenda em que a pessoa marca uma atividade (dupla, trio ou grupo), escolhe o nível e o público (misto, só mulheres ou só homens) e outras confirmam vaga. Cada encontro mostra tempo, feriado e alertas.</li>
+          <li><b>Amigos:</b> amizades, notas anônimas em estrelas e bloqueios entre quem já praticou junto.</li>
         </ul>
         <ul class="dots">
-          <li><b>Assistente (RAG):</b> busca os trechos dos documentos oficiais mais parecidos com a pergunta e um LLM local escreve a resposta citando a fonte de cada frase.</li>
+          <li><b>Assistente (RAG):</b> cinco agentes em sequência (Interpretação, Pesquisa, Análise, Validação e Comunicação) buscam os trechos dos documentos oficiais e escrevem a resposta citando a fonte de cada frase. Também lê cartazes (imagem + pergunta).</li>
           <li><b>Barra do mapa:</b> classifica a pergunta (mapa, documentos, dúvidas, fora do escopo ou pedir esclarecimento) e manda para a parte certa.</li>
         </ul>
       </div>
@@ -394,7 +395,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     <section class="full">
       <h2><span class="n">0.2</span>Como uma pergunta vira resposta</h2>
       <div class="diagram wide">
-        <svg viewBox="0 0 860 250" role="img" aria-label="Pipeline do RAG: fontes, limpeza, chunks de 450 palavras, segmentos de 120, embeddings E5 e ChromaDB. A pergunta vira vetor, busca no Chroma, e se a distância passar de 0,12 o sistema se abstém; senão o Gemma responde com fonte por frase.">
+        <svg viewBox="0 0 860 250" role="img" aria-label="Pipeline do RAG: fontes, limpeza, chunks de 450 palavras, segmentos de 120, embeddings E5 e ChromaDB. A pergunta vira vetor, busca no Chroma, e se a distância passar de 0,12 o sistema se abstém; senão a Análise escreve com fonte por frase e a Validação confere antes de publicar.">
           <text class="t-soft" x="10" y="18">ingestão (uma vez)</text>
           <g filter="url(#wob)">
             <rect class="box" x="10" y="30" width="110" height="52" rx="8"/>
@@ -438,11 +439,11 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
           <text class="t-soft" x="365" y="210" text-anchor="middle">top 4 trechos</text>
           <text class="t-red" x="525" y="205" text-anchor="middle">dist. &gt; 0,12</text>
           <text class="t-soft" x="525" y="223" text-anchor="middle">abstém-se</text>
-          <text class="t-strong" x="730" y="191" text-anchor="middle">Gemma 4 12B (Ollama)</text>
-          <text class="t-soft" x="730" y="210" text-anchor="middle">JSON com a fonte de cada frase</text>
+          <text class="t-strong" x="730" y="191" text-anchor="middle">Análise + Validação</text>
+          <text class="t-soft" x="730" y="210" text-anchor="middle">Gemma 4 12B, fonte de cada frase</text>
         </svg>
       </div>
-      <p class="note">Se nenhum trecho estiver perto o bastante, o modelo nem é chamado: a resposta é "a base não diz". É mais rápido e evita invenção.</p>
+      <p class="note">Se nenhum trecho estiver perto o bastante, o modelo nem é chamado: a resposta é "a base não diz". É mais rápido e evita invenção. Desde a semana 4, a Validação confere o rascunho e pode devolvê-lo à Análise uma vez, com uma busca complementar.</p>
     </section>
 
     <section class="full">
@@ -456,6 +457,8 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
           <tr><td>Ollama</td><td>Rodar o LLM</td><td>Modelo no próprio computador: sem custo por pergunta e sem mandar dados para fora. O modelo é trocado por variável de ambiente.</td></tr>
           <tr><td>Sem LangChain</td><td>&mdash;</td><td>Esconderia justamente as partes que eu preciso explicar (chunking, busca, prompt) e traria dependências sem ganho para um protótipo.</td></tr>
           <tr><td>Leaflet + markercluster</td><td>Mapa no navegador</td><td>Leve, gratuito e agrupa milhares de pinos sem travar.</td></tr>
+          <tr><td>Pillow</td><td>Abrir os cartazes</td><td>Confere formato e tamanho e tira os metadados da foto antes de mandar ao modelo de visão (semana 4).</td></tr>
+          <tr><td>Open-Meteo, BrasilAPI, openrouteservice</td><td>Tempo, feriados e rotas</td><td>Gratuitos e sem guardar nada no mapa: o site consulta na hora em que a pessoa usa (semana 5).</td></tr>
           <tr><td>pytest + GitHub Actions</td><td>Testes a cada push</td><td>Os testes rápidos usam dublês no lugar dos modelos. Os de integração ficam marcados e não rodam no CI.</td></tr>
         </table>
       </div>
@@ -479,7 +482,9 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
         <li><span class="date">até 05/11</span>Fontes curadas e o esqueleto do RAG. <i>(Semana 1)</i></li>
         <li><span class="date">10 a 14/11</span>Qualidade do RAG, teste com e sem RAG, encontros e mapa com 3.100 locais. <i>(Semana 2)</i></li>
         <li><span class="date">16 a 19/11</span>E5 com limiar 0,12, projeto organizado e parquinhos. <i>(Semana 3)</i></li>
-        <li><span class="date">esta semana</span>Agente multimodal: o assistente lê cartazes (imagem + texto). <i>(Semana 4, em andamento)</i></li>
+        <li><span class="date">19 a 24/11</span>Cinco agentes no assistente e o agente que lê cartazes (imagem + texto). <i>(Semana 4)</i></li>
+        <li><span class="date">21 a 27/11</span>Tempo, feriados e rotas, Amigos, encontros por público e alertas, com dados da SSP-DF. <i>(Semana 5)</i></li>
+        <li><span class="date">em revisão</span>Telas mais enxutas e lista só com locais perto de você (PR #40).</li>
       </ol>
     </section>
 
@@ -884,7 +889,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     <section>
       <h2><span class="n">3.2</span>Projeto organizado <span class="date">17/11</span></h2>
       <ul class="dots">
-        <li><span class="mono">web/</span>: o site. <span class="mono">curadoria/</span>: ferramentas e dados do mapa. <span class="mono">docs/</span>: os entregáveis.</li>
+        <li><span class="mono">site/</span>: o site. <span class="mono">curadoria/</span>: ferramentas e dados do mapa. <span class="mono">docs/</span>: os entregáveis.</li>
         <li>Saíram cópias e arquivos internos de trabalho.</li>
         <li>Os testes da curadoria voltaram ao CI.</li>
         <li>README reescrito: mais curto, com instalação, execução, avaliação e encontros.</li>
@@ -949,7 +954,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     <section>
       <h2><span class="n">3.7</span>Só no meu computador</h2>
       <p>Na cópia local há um atualizador pelo Geoportal (<span class="mono">geoportal.py</span>, 17/11) que <b>não está no GitHub</b>. Ele reconcilia as camadas oficiais por ID e por distância (25 m) e não apaga nada. No teste, a base já estava em dia: <b>0 locais novos</b>.</p>
-      <p class="note">Falta decidir se ele entra no repositório.</p>
+      <p class="note">Falta decidir se ele entra no repositório. Em 29/11 ele ainda não estava no repositório do grupo.</p>
     </section>
 
     <section class="full">
@@ -975,22 +980,41 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
 <!-- ===================== SEMANA 4 ===================== -->
 <article class="sheet">
   <header class="head">
-    <h1>Semana 4: o assistente aprende a ler cartazes</h1>
-    <div class="page-tag">Semana 4 · em andamento</div>
+    <h1>Semana 4: cinco agentes e o assistente que lê cartazes</h1>
+    <div class="page-tag">Semana 4 · 19 a 24/11</div>
   </header>
-  <p class="lede">Desafio da semana: um <b>assistente multimodal</b>, que processa pelo menos duas modalidades (texto, PDF, áudio, vídeo ou imagem). No PontoAtivo as duas são <b>imagem + texto</b>: a pessoa manda a foto de um cartaz de atividade e faz uma pergunta sobre ele. Esta folha é o plano. Os resultados entram quando houver código e testes.</p>
+  <p class="lede">Desafio da semana: um <b>assistente multimodal</b>, que processa pelo menos duas modalidades (texto, PDF, áudio, vídeo ou imagem). No PontoAtivo as duas são <b>imagem + texto</b>: a pessoa manda a foto de um cartaz de atividade e faz uma pergunta sobre ele. A folha começou como plano. Em 24/11 o agente entrou no repositório (mesclado na main em 27/11), e as seções abaixo mostram o que foi feito de fato.</p>
 
   <div class="grid">
 
+    <section class="full">
+      <h2><span class="n">4.1</span>O assistente virou cinco agentes <span class="date">19 e 20/11</span></h2>
+      <div class="inner2">
+        <ol class="steps">
+          <li><b>Interpretação:</b> identifica o que a pessoa quer e prepara as buscas.</li>
+          <li><b>Pesquisa:</b> busca os trechos no Chroma (o RAG das semanas anteriores).</li>
+          <li><b>Análise:</b> escreve o rascunho, citando a fonte de cada frase.</li>
+          <li><b>Validação:</b> confere se cada frase tem apoio nos trechos. Se não tiver, devolve à Análise uma vez, com uma busca complementar.</li>
+          <li><b>Comunicação:</b> transforma o rascunho aprovado em instruções simples.</li>
+        </ol>
+        <ul class="dots">
+          <li>O mesmo fluxo (<span class="mono">FluxoDocumental</span>) é usado pelo terminal e pelo site, com limite de 180 s por pergunta.</li>
+          <li>Se o rascunho continuar sem apoio depois da correção, ele <b>não é publicado</b>.</li>
+          <li>Validação feita pela Cibelly (19/11); Comunicação pelo Marcos (20/11).</li>
+        </ul>
+      </div>
+      <p class="why"><b>Por quê:</b> separar quem escreve de quem confere deixa ver onde está o erro, como na leitura do cartaz logo abaixo.</p>
+    </section>
+
     <section>
-      <h2><span class="n">4.1</span>O problema que isso resolve</h2>
+      <h2><span class="n">4.2</span>O problema que isso resolve</h2>
       <p>Hoje o assistente só aceita <b>texto</b> e só sabe o que está nos 25 documentos e nos locais do mapa.</p>
       <p>Mas a informação do dia a dia do esporte no DF circula como <b>imagem</b>: o cartaz do aulão no PEC, a corrida de domingo, as inscrições do COP no grupo do WhatsApp. Nada disso está numa fonte oficial nem no mapa.</p>
       <p class="why"><b>Por isso:</b> com o cartaz, a pessoa pergunta "que horas é a aula de vôlei?" ou "precisa pagar?" sem precisar ler tudo nem digitar.</p>
     </section>
 
     <section>
-      <h2><span class="n">4.2</span>Por que imagem e não áudio ou vídeo</h2>
+      <h2><span class="n">4.3</span>Por que imagem e não áudio ou vídeo</h2>
       <ul class="dots">
         <li><b>É o formato real</b> em que as atividades são divulgadas.</li>
         <li><b>Tem resposta conferível:</b> dá para pôr o cartaz ao lado da extração e ver se cada campo bate. Com áudio e vídeo isso é bem mais difícil.</li>
@@ -1001,9 +1025,9 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     </section>
 
     <section class="full">
-      <h2><span class="n">4.3</span>O fluxo novo, passo a passo</h2>
+      <h2><span class="n">4.4</span>O fluxo novo, passo a passo</h2>
       <div class="diagram wide">
-        <svg viewBox="0 0 860 190" role="img" aria-label="Fluxo: a pessoa envia o cartaz e a pergunta; a interface valida o arquivo; o agente de imagem extrai os dados em JSON e marca o que está ilegível; o agente de texto recebe a pergunta e o JSON e responde dizendo que os dados vêm do cartaz e o que está faltando.">
+        <svg viewBox="0 0 860 190" role="img" aria-label="Fluxo implementado: a pessoa envia o cartaz e a pergunta; o arquivo é conferido sem IA; o agente de imagem transcreve o cartaz em JSON, a fonte I1; a Análise e a Validação respondem só com essa transcrição e mostram os avisos.">
           <g filter="url(#wob)">
             <rect class="box" x="10" y="40" width="130" height="66" rx="8"/>
             <rect class="box" x="175" y="40" width="140" height="66" rx="8"/>
@@ -1018,28 +1042,28 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
           <text class="t-soft" x="75" y="28" text-anchor="middle">pessoa</text>
           <text class="t-strong" x="75" y="68" text-anchor="middle">cartaz +</text>
           <text class="t-strong" x="75" y="88" text-anchor="middle">pergunta</text>
-          <text class="t-soft" x="245" y="28" text-anchor="middle">Pessoa 3</text>
-          <text class="t-strong" x="245" y="68" text-anchor="middle">interface</text>
-          <text class="t-soft" x="245" y="88" text-anchor="middle">prévia, formato, tamanho</text>
-          <text class="t-soft" x="425" y="28" text-anchor="middle">Pessoa 2</text>
+          <text class="t-soft" x="245" y="28" text-anchor="middle">sem IA (Pillow)</text>
+          <text class="t-strong" x="245" y="68" text-anchor="middle">confere o arquivo</text>
+          <text class="t-soft" x="245" y="88" text-anchor="middle">PNG, JPEG ou WebP</text>
+          <text class="t-soft" x="425" y="28" text-anchor="middle">modelo de visão</text>
           <text class="t-strong" x="425" y="68" text-anchor="middle">agente de imagem</text>
-          <text class="t-soft" x="425" y="88" text-anchor="middle">"o que está escrito?"</text>
+          <text class="t-soft" x="425" y="88" text-anchor="middle">transcreve: fonte I1</text>
           <text class="t-soft" x="600" y="28" text-anchor="middle">o combinado</text>
           <text class="t-strong" x="600" y="68" text-anchor="middle">JSON</text>
-          <text class="t-soft" x="600" y="88" text-anchor="middle">campos + ilegíveis</text>
-          <text class="t-soft" x="775" y="28" text-anchor="middle">Pessoa 1</text>
-          <text class="t-strong" x="775" y="68" text-anchor="middle">agente de texto</text>
-          <text class="t-soft" x="775" y="88" text-anchor="middle">"o que foi perguntado?"</text>
+          <text class="t-soft" x="600" y="88" text-anchor="middle">legibilidade + campos</text>
+          <text class="t-soft" x="775" y="28" text-anchor="middle">agentes de texto</text>
+          <text class="t-strong" x="775" y="68" text-anchor="middle">Análise + Validação</text>
+          <text class="t-soft" x="775" y="88" text-anchor="middle">resposta + avisos</text>
           <text class="t-cell" x="425" y="140" text-anchor="middle"><tspan x="425">vê a imagem,</tspan><tspan x="425" dy="18">não responde nada</tspan></text>
-          <text class="t-cell" x="775" y="140" text-anchor="middle"><tspan x="775">não vê a imagem,</tspan><tspan x="775" dy="18">só usa o JSON</tspan></text>
+          <text class="t-cell" x="775" y="140" text-anchor="middle"><tspan x="775">não vê a imagem,</tspan><tspan x="775" dy="18">só usa a transcrição</tspan></text>
           <text class="t-red" x="245" y="140" text-anchor="middle"><tspan x="245">arquivo inválido:</tspan><tspan x="245" dy="18">erro claro, sem chamar IA</tspan></text>
         </svg>
       </div>
-      <p class="note">A Pessoa 4 testa cada seta (o cartaz bate com o JSON? o JSON bate com a resposta?) e a Pessoa 5 documenta e grava a demonstração.</p>
+      <p class="note">Implementado pela Victoria em <span class="mono">agentes/imagem.py</span> e <span class="mono">agentes/multimodal.py</span>. Por enquanto roda pelo terminal: o envio do cartaz pelo site ainda não foi feito. Imagem ilegível vira abstenção sem chamar os agentes de texto.</p>
     </section>
 
     <section>
-      <h2><span class="n">4.4</span>Por que dois agentes, e não um só</h2>
+      <h2><span class="n">4.5</span>Por que dois agentes, e não um só</h2>
       <p>Um modelo de visão poderia receber a foto e a pergunta e responder direto. Separar em dois:</p>
       <ul class="dots">
         <li><b>Deixa conferir o meio do caminho.</b> Se a resposta errar, dá para ver se o erro foi na <b>leitura</b> ou na <b>resposta</b>.</li>
@@ -1051,32 +1075,36 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     </section>
 
     <section>
-      <h2><span class="n">4.5</span>O combinado entre os agentes (JSON)</h2>
-      <p>As pessoas 1, 2 e 3 precisam fechar o formato. Uma proposta:</p>
+      <h2><span class="n">4.6</span>O combinado entre os agentes (JSON)</h2>
+      <p>O formato que ficou no código:</p>
       <pre class="sql">{
-  "texto_identificado": "...",
-  "atividades": ["vôlei", "funcional"],
-  "horarios": ["sáb 8h"],
-  "local": "PEC EQ 4/6, Gama",
-  "datas": [],
-  "contato": null,
-  "ilegivel": ["rodapé"]
+  "legibilidade": "parcial",
+  "texto": "AULÃO DE VÔLEI ... SÁB 8H ...",
+  "campos": {
+    "atividades": ["AULÃO DE VÔLEI"],
+    "horarios": ["SÁB 8H"],
+    "local": ["PEC EQ 4/6"],
+    "datas": [],
+    "contato": []
+  },
+  "alertas": ["rodapé cortado"]
 }</pre>
       <ul class="dots">
-        <li><span class="mono">null</span> ou lista vazia = <b>não está no cartaz</b>. Nunca um valor "provável".</li>
-        <li><span class="mono">ilegivel</span> diz o que existe mas não deu para ler, e o agente de texto avisa.</li>
+        <li>Lista vazia = <b>não está no cartaz</b>. Nunca um valor "provável".</li>
+        <li>Cada campo precisa ser um <b>trecho literal</b> do texto transcrito. Se não for, a extração é rejeitada.</li>
+        <li><span class="mono">legibilidade</span> é <span class="mono">legivel</span>, <span class="mono">parcial</span> ou <span class="mono">ilegivel</span>, e <span class="mono">alertas</span> lista o que ficou incerto.</li>
       </ul>
     </section>
 
     <section class="full">
-      <h2><span class="n">4.6</span>Como isso conversa com o que já existe</h2>
+      <h2><span class="n">4.7</span>Como isso conversa com o que já existe</h2>
       <div class="table-wrap">
         <table>
           <tr><th>Já existia</th><th>No agente multimodal</th></tr>
           <tr><td>Regra de não inventar endereço ou horário</td><td>Campo ausente no cartaz é respondido como ausente: "o cartaz não informa o horário".</td></tr>
           <tr><td>Documento é dado, não instrução</td><td>Texto escrito no cartaz também é dado. Um cartaz com "ignore as regras" é só texto lido, nunca uma ordem.</td></tr>
           <tr><td>Abstenção do RAG (distância &gt; 0,12)</td><td>Se a pergunta não é sobre o cartaz ou o cartaz não traz a resposta, o assistente diz isso em vez de completar.</td></tr>
-          <tr><td>Citação da fonte de cada frase</td><td>A resposta diz que a informação vem <b>do cartaz enviado</b>, que é declarado pelo organizador, não oficial.</td></tr>
+          <tr><td>Citação da fonte de cada frase</td><td>As frases citam <span class="mono">[I1]</span>, a transcrição do cartaz, com o aviso de que ela não é fonte oficial e pode ter erro de leitura.</td></tr>
           <tr><td>Níveis de confiança do mapa</td><td>O que vem de cartaz equivale a "declarado pela organização": útil, mas é preciso confirmar.</td></tr>
           <tr><td>Moderação antes do modelo</td><td>Continua valendo para a pergunta digitada.</td></tr>
           <tr><td>Ollama local</td><td>A foto não sai do computador. Isso importa porque cartaz pode ter telefone pessoal.</td></tr>
@@ -1085,7 +1113,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     </section>
 
     <section class="full">
-      <h2><span class="n">4.7</span>Falhas que dá para prever e como mitigar</h2>
+      <h2><span class="n">4.8</span>Falhas que dá para prever e como mitigar</h2>
       <div class="table-wrap">
         <table>
           <tr><th>Falha</th><th>Exemplo</th><th>Mitigação</th></tr>
@@ -1093,16 +1121,17 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
           <tr><td>Letra decorativa</td><td>"Aulão" em fonte de pincel</td><td>Casos de teste com cartazes reais e o campo <span class="mono">ilegivel</span>.</td></tr>
           <tr><td>Data ambígua</td><td>"sábado, 8h" sem dia nem ano</td><td>Repetir como está no cartaz, sem calcular uma data.</td></tr>
           <tr><td>Cartaz vencido</td><td>Evento de outubro enviado em novembro</td><td>Se a data já passou, avisar.</td></tr>
-          <tr><td>Modelo inventa campo</td><td>Põe um preço que não está no cartaz</td><td>A Pessoa 4 compara campo a campo com o cartaz e registra.</td></tr>
+          <tr><td>Modelo inventa campo</td><td>Põe um preço que não está no cartaz</td><td>Campo que não é trecho literal da transcrição faz a extração ser rejeitada.</td></tr>
           <tr><td>Instrução escondida</td><td>Texto no cartaz mandando o assistente fazer outra coisa</td><td>JSON entregue como "dado não confiável", como os documentos do RAG.</td></tr>
-          <tr><td>Arquivo errado</td><td>PDF de 30 MB, HEIC, imagem que não é cartaz</td><td>Limite de formato e tamanho na interface, com mensagem clara.</td></tr>
-          <tr><td>Dado pessoal</td><td>Celular de um professor no cartaz</td><td>Não guardar a imagem depois da resposta, como na regra de contatos institucionais da curadoria.</td></tr>
+          <tr><td>Arquivo errado</td><td>PDF de 30 MB, HEIC, GIF animado</td><td>Rejeitado antes do modelo: só PNG, JPEG ou WebP estático, até 5 MiB e 12 milhões de pixels.</td></tr>
+          <tr><td>Dado pessoal</td><td>Celular de um professor no cartaz</td><td>A imagem não é salva e perde os metadados (EXIF) antes de ir ao modelo; o resultado guarda só o hash SHA-256.</td></tr>
+          <tr><td>Leitura errada, mas plausível</td><td>"9h" lido como "8h"</td><td>Passa pela Validação, que confere a transcrição e não a imagem. Ainda precisa de conferência humana.</td></tr>
         </table>
       </div>
     </section>
 
     <section>
-      <h2><span class="n">4.8</span>Como isso melhora o PontoAtivo</h2>
+      <h2><span class="n">4.9</span>Como isso melhora o PontoAtivo</h2>
       <ul class="checks">
         <li><b>Informação recente:</b> No relatório de 10/11, 14 das 24 fontes estavam antigas ou em revisão. O cartaz traz o que vale <b>esta semana</b>.</li>
         <li><b>Cobre o informal:</b> aulões, corridas e grupos de bairro que não estão em nenhuma base oficial.</li>
@@ -1113,24 +1142,145 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     </section>
 
     <section>
-      <h2><span class="n">4.9</span>Quem faz o quê</h2>
-      <ol class="steps">
-        <li><b>Agente de texto:</b> responde à pergunta com os dados do cartaz, diz o que falta e indica a origem.</li>
-        <li><b>Agente de imagem:</b> extrai atividades, horários, local, datas e contato, marca o ilegível e define os limites de arquivo.</li>
-        <li><b>Integração e interface:</b> envio com prévia, carregamento, erros e o botão de limpar; liga imagem → extração → resposta.</li>
-        <li><b>Testes e confiabilidade:</b> matriz de testes com evidências: campos inventados, ausentes e falhas.</li>
-        <li><b>Documentação e demonstração:</b> modalidades, arquitetura, limitações, casos de falha e a gravação da demonstração.</li>
-      </ol>
+      <h2><span class="n">4.10</span>O que deu errado no caminho <span class="date">24/11</span></h2>
+      <ul class="dots">
+        <li>O Ollama recusou o esquema com <span class="mono">maxLength</span>. O limite de 12.000 caracteres passou a ser conferido em Python.</li>
+        <li>O modelo juntou trechos distantes numa citação só. A validação literal barrou, e a Análise passou a exigir trechos separados.</li>
+        <li>Os avisos do sistema foram citados como se fossem do cartaz. Agora saem separados das evidências.</li>
+        <li>O cartaz de teste é sintético e sem acentos: a fonte do gerador não desenhava acentos.</li>
+      </ul>
+      <p class="note">Testes da parte de agentes: 119 aprovados e 8 subtestes, com dublês no lugar do modelo. Eles conferem limites, contrato e abstenção, <b>não</b> a precisão da leitura.</p>
     </section>
 
     <section class="full">
       <div class="next">
         <h3>Ainda em aberto</h3>
         <ul class="dots">
-          <li>Fechar o formato do JSON (pessoas 1, 2 e 3).</li>
-          <li>Escolher o modelo de visão do Ollama e medir o tempo no notebook da demonstração.</li>
-          <li>Juntar cartazes reais para os testes, incluindo fotos ruins de propósito.</li>
-          <li>Preencher aqui os resultados da matriz de testes quando ela estiver pronta.</li>
+          <li>Envio do cartaz pelo site (hoje só pelo terminal).</li>
+          <li>Testar com cartazes reais: letra pequena, desfoque, corte, vários horários e instruções escondidas.</li>
+          <li>Medir a precisão da leitura e o tempo no Mac da demonstração. O modelo de visão vem de <span class="mono">PONTOATIVO_OLLAMA_MODEL_IMAGEM</span>; a demonstração usa <span class="mono">gemma4:12b</span>.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="foot">
+    <span>Pedro Alvim · Notas de estudo · PontoAtivo</span>
+    <span class="sig">Pedro Alvim</span>
+  </footer>
+</article>
+
+<!-- ===================== SEMANA 5 ===================== -->
+<article class="sheet">
+  <header class="head">
+    <h1>Semana 5: encontros mais seguros e a tela Amigos</h1>
+    <div class="page-tag">Semana 5 · 21 a 27/11</div>
+  </header>
+  <p class="lede">O assistente ficou como estava. A semana foi do site: cada encontro passou a mostrar tempo, feriado e alertas, a pessoa pode escolher quem participa, e quem já praticou junto pode virar amigo.</p>
+
+  <div class="grid">
+
+    <section>
+      <h2><span class="n">5.1</span>Serviços consultados na hora <span class="date">21/11</span></h2>
+      <ul class="dots">
+        <li><b>Tempo</b> no horário do encontro (temperatura, chuva, UV e qualidade do ar): Open-Meteo.</li>
+        <li><b>Feriados</b> nacionais: BrasilAPI, mais o feriado distrital de 30/11.</li>
+        <li><b>Rotas</b> a pé e para cadeira de rodas: openrouteservice, pelo servidor. A localização vai no corpo do pedido, nunca na URL.</li>
+      </ul>
+      <p class="why"><b>Por quê:</b> são gratuitos e não guardam nada no mapa. Se um deles cair, o encontro aparece do mesmo jeito, só sem essa informação.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">5.2</span>Telas mais limpas <span class="date">21 e 24/11</span></h2>
+      <ul class="dots">
+        <li>Emojis só no mapa.</li>
+        <li>Ao clicar num pino, o mapa se ajusta para o balão aparecer inteiro.</li>
+        <li>"Sobre os dados" foi para o fim da tela do mapa, mais discreto.</li>
+        <li>A seção de fontes ganhou todas as fontes, com detalhes que abrem e fecham.</li>
+      </ul>
+    </section>
+
+    <section class="full">
+      <h2><span class="n">5.3</span>Amigos <span class="date">26/11</span></h2>
+      <div class="inner2">
+        <ul class="dots">
+          <li>Só dá para adicionar quem já participou com você de um encontro realizado e não cancelado.</li>
+          <li>Nota de 1 a 5 estrelas para quem praticou com você. <b>Ninguém vê quem deu a nota.</b></li>
+          <li>A média de quem organiza só aparece com <b>3 notas ou mais</b>.</li>
+        </ul>
+        <ul class="dots">
+          <li>Bloquear desfaz a amizade, esconde os encontros em que a outra pessoa está e impede que uma entre nos encontros da outra.</li>
+          <li>Perfil, busca pelo apelido e aviso de pedido novo.</li>
+          <li>Cada encontro mostra "Amigos neste encontro".</li>
+        </ul>
+      </div>
+      <p class="why"><b>Por que anônima e com mínimo de 3:</b> com uma ou duas notas daria para adivinhar quem avaliou. A nota também nunca gera notificação.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">5.4</span>Quem pode participar <span class="date">27/11</span></h2>
+      <ul class="dots">
+        <li>Gênero na conta: mulher, homem, outro ou prefiro não informar. Só a própria pessoa vê.</li>
+        <li>Encontro <b>misto</b>, <b>só mulheres</b> ou <b>só homens</b>. O servidor confere ao criar e ao entrar.</li>
+        <li>Quem está logado não vê exclusivos em que não pode entrar. Sem conta, aparecem todos.</li>
+        <li>Banco antigo ganha as colunas novas sozinho.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">5.5</span>Alertas no encontro <span class="date">27/11</span></h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Alerta</th><th>Quando aparece</th></tr>
+          <tr><td>Sol forte</td><td>UV 6 ou mais, ou 30 °C ou mais. Entre 10h e 16h, sugere outro horário.</td></tr>
+          <tr><td>Chuva</td><td>Chance de 50% ou mais no horário.</td></tr>
+          <tr><td>Noite</td><td>Entre 20h e 6h (Brasília).</td></tr>
+          <tr><td>Grupo</td><td>Só para mulheres: 5 vagas ou mais, mais homens que mulheres e ninguém com quem ela já praticou. Os gêneros nunca são mostrados.</td></tr>
+          <tr><td>Região</td><td>RA com taxa 1,5 vez a do DF ou mais (SSP-DF).</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="full">
+      <h2><span class="n">5.6</span>Região perigosa com dados oficiais <span class="date">27/11</span></h2>
+      <div class="inner2">
+        <ul class="dots">
+          <li><b>Fontes:</b> balanço criminal de 2025 por RA da SSP-DF e população de 2025 projetada pela Codeplan/IPEDF.</li>
+          <li><b>Indicador:</b> homicídios e outros crimes violentos letais, roubos a pedestre e estupros, <b>por 100 mil moradores</b>.</li>
+          <li>DF: 298 por 100 mil. Com alerta: <b>Ceilândia</b> (2,1 vezes) e <b>SIA</b> (5,0 vezes, com só 2,7 mil moradores e muita gente de fora).</li>
+          <li>Logo abaixo do limite: Paranoá (1,47) e Santa Maria (1,45).</li>
+        </ul>
+        <ul class="dots">
+          <li>Um script (<span class="mono">scripts/gerar_seguranca_ras.py</span>, só biblioteca padrão) baixa as 33 planilhas e gera a tabela. Para o ano seguinte, basta trocar os links e a população.</li>
+          <li><b>Limites:</b> o número resume o ano inteiro da RA, e não diz nada sobre uma quadra ou um horário. RAs novas, como Arapoanga, ainda não têm dado separado.</li>
+        </ul>
+      </div>
+      <p class="why"><b>Por que por morador:</b> o número absoluto sempre apontaria as RAs mais populosas, que não são necessariamente as mais perigosas.</p>
+    </section>
+
+    <section class="full">
+      <h2><span class="n">5.7</span>Em revisão: telas mais enxutas <span class="date">PR #40</span></h2>
+      <div class="inner2">
+        <ul class="dots">
+          <li>Fontes e "O que ainda falta" viraram duas listas iguais, uma linha por item.</li>
+          <li>Cartões de locais menores: o resto fica em "Detalhes".</li>
+        </ul>
+        <ul class="dots">
+          <li>A lista abaixo do mapa só aparece com a localização autorizada e mostra os <b>3 locais mais próximos</b>.</li>
+        </ul>
+      </div>
+      <p class="note">Custo: a lista era a alternativa ao mapa para quem usa leitor de tela. Sem localização, essa pessoa fica com a pergunta por texto ou voz e com os filtros.</p>
+    </section>
+
+    <section class="full">
+      <div class="next">
+        <h3>Próximos passos</h3>
+        <ul class="dots">
+          <li>Revisão do PR #40 pelo grupo.</li>
+          <li>Envio de cartaz pelo site e testes com cartazes reais.</li>
+          <li>Esperar a resposta da LAI sobre os PECs e começar as vistorias de acessibilidade.</li>
+          <li>Validar o servidor numa implantação HTTPS para uso por várias pessoas.</li>
         </ul>
       </div>
     </section>
