@@ -603,7 +603,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
       </div>
       <ul class="dots">
         <li>A <b>busca</b> era igual nos dois (recall 0,97). A diferença toda estava na <b>geração</b>: o 3B escrevia frases sem fonte. <span class="pill hi">no projeto</span></li>
-        <li><b>Por que o 12B e não o 26B:</b> o 26B não cabe nos 24 GB da GPU do Mac e roda quase todo na CPU. O 12B ocupa uns 8 GB e roda inteiro na GPU. No computador pessoal, com mais memória, o 26B funciona. <span class="pill hi">no projeto</span></li>
+        <li><b>Por que o 12B e não o 26B:</b> o 26B não cabe nos 24 GB do Mac: numa tentativa de avaliação completa, o Mac não suportou o modelo. O 12B ocupa uns 8 GB e roda inteiro na GPU. No computador pessoal, com mais memória, o 26B funciona. <span class="pill hi">no projeto</span></li>
         <li><b>Detalhe que custou tempo:</b> o Gemma 4 tem modo de raciocínio, que gastava todo o limite de tokens e devolvia resposta vazia. A solução foi enviar <span class="mono">"think": false</span>. <span class="pill hi">no projeto</span></li>
         <li><b>A barra do mapa usa outro modelo:</b> ela só classifica a pergunta, então um modelo menor pode servir. O <span class="mono">rotas.py</span> mede o acerto e o tempo de cada candidato. <span class="pill hi">no projeto</span></li>
         <li><b>APIs (GPT, Claude, Gemini):</b> respondem melhor e mais rápido, mas são pagas, mandam a pergunta e os trechos para fora e dependem de internet. Outros modelos locais só valeriam se passassem no mesmo portão. O <span class="mono">qwen3:14b</span> passou em 12/11, mas o gemma foi mais completo (folha Como medimos, M.2). <span class="pill">critério geral</span></li>
@@ -725,7 +725,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
       <h2><span class="n">M.5</span>O que ainda não foi medido</h2>
       <ul class="dots">
         <li>A barra do mapa com um modelo menor: o <span class="mono">rotas.py</span> compara <span class="mono">gemma4:12b</span> e <span class="mono">qwen3:4b</span>, mas o resultado não está no repositório.</li>
-        <li>O gemma4:26b numa avaliação completa.</li>
+        <li>O gemma4:26b numa avaliação completa: a tentativa no Mac M4 de 24 GB não rodou, porque a máquina não suportou o modelo. Só dá para medir num computador com mais memória.</li>
         <li>A comparação gemma × qwen com o E5, que entrou depois (17/11).</li>
         <li>A precisão da leitura de cartazes (semana 4).</li>
       </ul>
