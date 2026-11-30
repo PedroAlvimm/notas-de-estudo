@@ -377,7 +377,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
         <div class="stat"><b>3.898</b><span>locais no mapa, com 798 parquinhos</span></div>
         <div class="stat"><b>25</b><span>documentos oficiais na base do assistente</span></div>
         <div class="stat"><b>36</b><span>módulos Python em <span class="mono">src/pontoativo_rag/</span>, 10 deles em <span class="mono">agentes/</span></span></div>
-        <div class="stat"><b>32</b><span>arquivos de testes, rodando no GitHub Actions</span></div>
+        <div class="stat"><b>33</b><span>arquivos de testes, rodando no GitHub Actions</span></div>
       </div>
       <div class="inner2">
         <ul class="dots">
@@ -483,8 +483,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
         <li><span class="date">10 a 14/11</span>Qualidade do RAG, teste com e sem RAG, encontros e mapa com 3.100 locais. <i>(Semana 2)</i></li>
         <li><span class="date">16 a 19/11</span>E5 com limiar 0,12, projeto organizado e parquinhos. <i>(Semana 3)</i></li>
         <li><span class="date">19 a 24/11</span>Cinco agentes no assistente e o agente que lê cartazes (imagem + texto). <i>(Semana 4)</i></li>
-        <li><span class="date">21 a 27/11</span>Tempo, feriados e rotas, Amigos, encontros por público e alertas, com dados da SSP-DF. <i>(Semana 5)</i></li>
-        <li><span class="date">em revisão</span>Telas mais enxutas e lista só com locais perto de você (PR #40).</li>
+        <li><span class="date">21 a 29/11</span>Tempo, feriados e rotas, Amigos, encontros por público e alertas com dados da SSP-DF, telas mais enxutas e o cartaz enviado pelo site. <i>(Semana 5)</i></li>
       </ol>
     </section>
 
@@ -1170,7 +1169,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
           <text class="t-red" x="245" y="140" text-anchor="middle"><tspan x="245">arquivo inválido:</tspan><tspan x="245" dy="18">erro claro, sem chamar IA</tspan></text>
         </svg>
       </div>
-      <p class="note">Implementado pela Victoria em <span class="mono">agentes/imagem.py</span> e <span class="mono">agentes/multimodal.py</span>. Por enquanto roda pelo terminal: o envio do cartaz pelo site ainda não foi feito. Imagem ilegível vira abstenção sem chamar os agentes de texto.</p>
+      <p class="note">Implementado pela Victoria em <span class="mono">agentes/imagem.py</span> e <span class="mono">agentes/multimodal.py</span>. Primeiro rodou só pelo terminal; desde 29/11 o cartaz também é enviado pela aba Dúvidas do site (semana 5, seção 5.8). Imagem ilegível vira abstenção sem chamar os agentes de texto.</p>
     </section>
 
     <section>
@@ -1267,7 +1266,6 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
       <div class="next">
         <h3>Ainda em aberto</h3>
         <ul class="dots">
-          <li>Envio do cartaz pelo site (hoje só pelo terminal).</li>
           <li>Testar com cartazes reais: letra pequena, desfoque, corte, vários horários e instruções escondidas.</li>
           <li>Medir a precisão da leitura e o tempo no Mac da demonstração. O modelo de visão vem de <span class="mono">PONTOATIVO_OLLAMA_MODEL_IMAGEM</span>; a demonstração usa <span class="mono">gemma4:12b</span>.</li>
         </ul>
@@ -1286,9 +1284,9 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
 <article class="sheet">
   <header class="head">
     <h1>Semana 5: encontros mais seguros e a tela Amigos</h1>
-    <div class="page-tag">Semana 5 · 21 a 27/11</div>
+    <div class="page-tag">Semana 5 · 21 a 29/11</div>
   </header>
-  <p class="lede">O assistente ficou como estava. A semana foi do site: cada encontro passou a mostrar tempo, feriado e alertas, a pessoa pode escolher quem participa, e quem já praticou junto pode virar amigo.</p>
+  <p class="lede">A semana foi quase toda do site: cada encontro passou a mostrar tempo, feriado e alertas, a pessoa pode escolher quem participa, e quem já praticou junto pode virar amigo. No fim, o cartaz da semana 4 chegou à aba Dúvidas.</p>
 
   <div class="grid">
 
@@ -1371,7 +1369,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     </section>
 
     <section class="full">
-      <h2><span class="n">5.7</span>Em revisão: telas mais enxutas <span class="date">PR #40</span></h2>
+      <h2><span class="n">5.7</span>Telas mais enxutas <span class="date">29/11 · PR #40</span></h2>
       <div class="inner2">
         <ul class="dots">
           <li>Fontes e "O que ainda falta" viraram duas listas iguais, uma linha por item.</li>
@@ -1385,11 +1383,28 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     </section>
 
     <section class="full">
+      <h2><span class="n">5.8</span>Cartaz pela aba Dúvidas <span class="date">29/11 · PR #44</span></h2>
+      <div class="inner2">
+        <ul class="dots">
+          <li>Na aba Dúvidas, a pessoa anexa a foto do cartaz à pergunta, com prévia da imagem.</li>
+          <li>Rota nova no servidor, <span class="mono">POST /api/perguntar-imagem</span>. Antes de chamar qualquer modelo, ela confere a pergunta (até 1.000 caracteres e sem termo impróprio) e a imagem (até 5 MiB).</li>
+          <li>A resposta chega <b>por etapas</b>: a tela mostra a leitura do cartaz enquanto a Análise e a Validação ainda trabalham.</li>
+        </ul>
+        <ul class="dots">
+          <li>O hash da imagem e o nome do modelo ficam no servidor; a tela recebe só a leitura, a resposta e os avisos.</li>
+          <li>O modelo de visão vem de <span class="mono">PONTOATIVO_OLLAMA_MODEL_IMAGEM</span>. Vazio, usa o mesmo das respostas.</li>
+          <li>Feito pela Cibelly, com testes novos da rota (<span class="mono">test_web_cartaz.py</span>).</li>
+        </ul>
+      </div>
+      <p class="why"><b>Por que por etapas:</b> ler o cartaz e depois responder são duas chamadas ao modelo. Mostrar a leitura antes deixa a espera menos cega e permite conferir se o cartaz foi lido certo.</p>
+    </section>
+
+    <section class="full">
       <div class="next">
         <h3>Próximos passos</h3>
         <ul class="dots">
-          <li>Revisão do PR #40 pelo grupo.</li>
-          <li>Envio de cartaz pelo site e testes com cartazes reais.</li>
+          <li>Testar o cartaz pelo site com cartazes reais e medir a leitura (issue #32).</li>
+          <li>No Mac: <span class="mono">qwen3:4b</span> na barra do mapa (issue #41) e gemma × qwen com o E5 (issue #43).</li>
           <li>Esperar a resposta da LAI sobre os PECs e começar as vistorias de acessibilidade.</li>
           <li>Validar o servidor numa implantação HTTPS para uso por várias pessoas.</li>
         </ul>
