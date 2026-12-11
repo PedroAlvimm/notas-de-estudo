@@ -374,10 +374,10 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     <section class="full">
       <h2><span class="n">0.1</span>As três partes do PontoAtivo</h2>
       <div class="stats">
-        <div class="stat"><b>3.898</b><span>locais no mapa, com 798 parquinhos</span></div>
-        <div class="stat"><b>25</b><span>documentos oficiais na base do assistente</span></div>
-        <div class="stat"><b>36</b><span>módulos Python em <span class="mono">src/pontoativo_rag/</span>, 10 deles em <span class="mono">agentes/</span></span></div>
-        <div class="stat"><b>33</b><span>arquivos de testes, rodando no GitHub Actions</span></div>
+        <div class="stat"><b>3.915</b><span>locais no mapa, com 798 parquinhos</span></div>
+        <div class="stat"><b>39</b><span>documentos oficiais na base do assistente</span></div>
+        <div class="stat"><b>49</b><span>módulos Python em <span class="mono">src/pontoativo_rag/</span></span></div>
+        <div class="stat"><b>43</b><span>arquivos de testes, rodando no GitHub Actions</span></div>
       </div>
       <div class="inner2">
         <ul class="dots">
@@ -440,7 +440,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
           <text class="t-red" x="525" y="205" text-anchor="middle">dist. &gt; 0,12</text>
           <text class="t-soft" x="525" y="223" text-anchor="middle">abstém-se</text>
           <text class="t-strong" x="730" y="191" text-anchor="middle">Análise + Validação</text>
-          <text class="t-soft" x="730" y="210" text-anchor="middle">Gemma 4 12B, fonte de cada frase</text>
+          <text class="t-soft" x="730" y="210" text-anchor="middle">DeepSeek, fonte de cada frase</text>
         </svg>
       </div>
       <p class="note">Se nenhum trecho estiver perto o bastante, o modelo nem é chamado: a resposta é "a base não diz". É mais rápido e evita invenção. Desde a semana 4, a Validação confere o rascunho e pode devolvê-lo à Análise uma vez, com uma busca complementar.</p>
@@ -454,7 +454,9 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
           <tr><td>Python 3.11</td><td>Todo o back-end</td><td>Já estava instalado e é a versão mais estável com PyTorch, Chroma e sentence-transformers.</td></tr>
           <tr><td>sentence-transformers</td><td>Transformar texto em vetores</td><td>Roda local e tem modelos multilíngues bons em português. Começou com MiniLM e passou para o E5-base (semana 3).</td></tr>
           <tr><td>ChromaDB</td><td>Banco vetorial</td><td>Salva os vetores numa pasta local, sem servidor. Usa distância cosseno.</td></tr>
-          <tr><td>Ollama</td><td>Rodar o LLM</td><td>Modelo no próprio computador: sem custo por pergunta e sem mandar dados para fora. O modelo é trocado por variável de ambiente.</td></tr>
+          <tr><td>DeepSeek (API)</td><td>Rodar o LLM</td><td>Desde 08/12. O Gemma no computador demorava minutos por pergunta; o DeepSeek responde em segundos, com custo baixo e um teto diário (semana 6).</td></tr>
+          <tr><td>Ollama</td><td>LLM local (alternativa)</td><td>Foi o padrão até 08/12: modelo no próprio computador, sem custo e sem mandar dados para fora. Continua como opção por variável de ambiente.</td></tr>
+          <tr><td>Docker + Azure</td><td>Publicar o site</td><td>A mesma imagem roda no computador e no Azure App Service. Na nuvem ela já leva o índice e o modelo E5, para subir rápido.</td></tr>
           <tr><td>Sem LangChain</td><td>&mdash;</td><td>Esconderia justamente as partes que eu preciso explicar (chunking, busca, prompt) e traria dependências sem ganho para um protótipo.</td></tr>
           <tr><td>Leaflet + markercluster</td><td>Mapa no navegador</td><td>Leve, gratuito e agrupa milhares de pinos sem travar.</td></tr>
           <tr><td>Pillow</td><td>Abrir os cartazes</td><td>Confere formato e tamanho e tira os metadados da foto antes de mandar ao modelo de visão (semana 4).</td></tr>
@@ -484,6 +486,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
         <li><span class="date">16 a 19/11</span>E5 com limiar 0,12, projeto organizado e parquinhos. <i>(Semana 3)</i></li>
         <li><span class="date">19 a 24/11</span>Cinco agentes no assistente e o agente que lê cartazes (imagem + texto). <i>(Semana 4)</i></li>
         <li><span class="date">21 a 29/11</span>Tempo, feriados e rotas, Amigos, encontros por público e alertas com dados da SSP-DF, telas mais enxutas e o cartaz enviado pelo site. <i>(Semana 5)</i></li>
+        <li><span class="date">30/11 a 11/12</span>Testes do cartaz, respostas da LAI, site na Azure com Docker, troca para o DeepSeek e painel no Grafana. <i>(Semana 6)</i></li>
       </ol>
     </section>
 
@@ -577,6 +580,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
     <!-- LLM -->
     <section class="full">
       <h2><span class="n">E.4</span>LLM: Llama 3.2 3B → Gemma 4 12B</h2>
+      <p class="note">Atualização: em 08/12 o sistema todo passou para o DeepSeek, uma API paga. O Gemma continua como alternativa local. Motivos e números na semana 6.</p>
       <div class="inner2">
         <div class="stack">
           <p class="sub">O que pesa na escolha</p>
@@ -1407,6 +1411,125 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
           <li>No Mac: <span class="mono">qwen3:4b</span> na barra do mapa (issue #41) e gemma × qwen com o E5 (issue #43).</li>
           <li>Esperar a resposta da LAI sobre os PECs e começar as vistorias de acessibilidade.</li>
           <li>Validar o servidor numa implantação HTTPS para uso por várias pessoas.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="foot">
+    <span>Pedro Alvim · Notas de estudo · PontoAtivo</span>
+    <span class="sig">Pedro Alvim</span>
+  </footer>
+</article>
+
+<!-- ===================== SEMANA 6 ===================== -->
+<article class="sheet">
+  <header class="head">
+    <h1>Semana 6: testes do cartaz, LAI e o site na nuvem</h1>
+    <div class="page-tag">Semana 6 · 30/11 a 11/12</div>
+  </header>
+  <p class="lede">O cartaz foi testado de verdade, chegaram respostas oficiais da LAI, o site foi para a Azure em Docker e o modelo mudou do Gemma local para o DeepSeek, porque no computador cada resposta levava minutos.</p>
+
+  <div class="grid">
+
+    <section class="full">
+      <h2><span class="n">6.1</span>Testes do cartaz <span class="date">01 a 03/12 · issue #32</span></h2>
+      <div class="inner2">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Resultado</th><th>Valor</th></tr>
+            <tr><td>Respostas com informação inventada</td><td class="green">0 em 61 consultas</td></tr>
+            <tr><td>Arquivos inválidos e falhas tratados</td><td class="green">11 de 11</td></tr>
+            <tr><td>Consultas respondidas certo</td><td>36 de 61 (59%)</td></tr>
+            <tr><td>Depois do ajuste do revisor</td><td class="green">6 de 6</td></tr>
+          </table>
+        </div>
+        <ul class="dots">
+          <li>Cartazes inventados, cada um com uma dificuldade: várias atividades, sem local e data, foto ruim, texto tentando enganar o sistema.</li>
+          <li>Com o <span class="mono">gemma4:12b</span> no Mac, cada consulta levou de 20 segundos a 8 minutos.</li>
+          <li>Na rodada 7 entraram um cartaz com acentos e o revisor ajustado.</li>
+        </ul>
+      </div>
+      <p class="why"><b>Conclusão:</b> o agente é seguro, porque não inventa e não se deixa enganar, mas respondia pouco e devagar. Isso pesou na troca de modelo (6.4).</p>
+    </section>
+
+    <section>
+      <h2><span class="n">6.2</span>Respostas oficiais da LAI <span class="date">03/12</span></h2>
+      <ul class="dots">
+        <li>Chegaram 3 respostas: da Secretaria de Esporte (Centros Olímpicos, estádios e Parque da Cidade) e do Brasília Ambiental (parques).</li>
+        <li>Viraram 3 fontes novas do assistente (DOC-026 a 028).</li>
+        <li>O mapa foi conferido contra elas: entraram o Estádio JK, o Pavilhão de Exposições e o Estádio Defelê (ainda sem pino). Foi de 3.912 para 3.915 locais.</li>
+        <li>Em 10/12 entraram as fontes dos programas da SEL-DF. A base agora tem 39 documentos e 1.615 vetores.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">6.3</span>O site na Azure, em Docker <span class="date">03 a 11/12</span></h2>
+      <ul class="dots">
+        <li>Uma imagem Docker roda o site, os encontros e o assistente. No computador: <span class="mono">docker compose up -d --build</span>.</li>
+        <li>Na nuvem, a imagem já leva o índice e o modelo E5, para o site subir em segundos no Azure App Service (plano B1, com o crédito do Azure for Students).</li>
+        <li>Backup diário do banco de contas e um script que pausa o app para economizar crédito.</li>
+        <li>Em 11/12, um <span class="mono">.gitattributes</span> fez os scripts do Docker manterem a quebra de linha LF no Windows. Sem ele, o container não ligava.</li>
+      </ul>
+    </section>
+
+    <section class="full">
+      <h2><span class="n">6.4</span>Do Gemma para o DeepSeek <span class="date">08 a 10/12</span></h2>
+      <div class="inner2">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Medição de 08/12</th><th>Gemma 4 12B</th><th>Gemini</th><th>DeepSeek</th></tr>
+            <tr><td>Busca no mapa</td><td>12,5 s</td><td>1,7 s</td><td>2 s</td></tr>
+            <tr><td>Horário do COP de Ceilândia</td><td class="red">160 a 180 s, sem resposta</td><td>22 s</td><td class="green">9 a 11 s</td></tr>
+            <tr><td>Leitura de cartaz</td><td class="red">180 s, sem resposta</td><td>não medido</td><td class="green">8 a 22 s</td></tr>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Avaliação com agentes, 18 perguntas</th><th>DeepSeek</th><th>Gemini</th></tr>
+            <tr><td>Respondíveis que receberam resposta</td><td class="green">11 de 13</td><td>7 de 13</td></tr>
+            <tr><td>Afirmações sem suporte</td><td>0</td><td>0</td></tr>
+            <tr><td>Abstenções certas</td><td>5 de 5</td><td>5 de 5</td></tr>
+            <tr><td>Tempo médio de geração</td><td class="green">3,4 s</td><td>17,8 s</td></tr>
+          </table>
+        </div>
+      </div>
+      <ul class="dots">
+        <li>O Gemma ocupa cerca de 11 GB e divide a memória do Mac com o Docker, e cada pergunta exige duas ou mais chamadas ao modelo.</li>
+        <li>O DeepSeek respondeu 4 perguntas a mais, mais rápido e sem perder fidelidade. Ele também lê os cartazes.</li>
+        <li>O portão de qualidade ainda falha nos dois modelos: recall de 0,897 (o mínimo é 0,90), que vem da busca, e uma métrica de citações que o fluxo de agentes ainda não calcula.</li>
+      </ul>
+      <p class="why"><b>Custo do DeepSeek:</b> é pago. Para proteger o crédito há um teto diário de 600 perguntas e 100 cartazes, cerca de US$ 3 por dia no máximo. E a privacidade muda: as perguntas, os trechos e as imagens dos cartazes saem do servidor, e a aba Dúvidas avisa isso.</p>
+    </section>
+
+    <section>
+      <h2><span class="n">6.5</span>Aba Dúvidas mais rápida <span class="date">10/12</span></h2>
+      <ul class="dots">
+        <li>Uma pergunta repetida volta na hora, porque as respostas recentes ficam guardadas.</li>
+        <li>Exemplos de perguntas que o assistente responde bem, com a resposta pronta.</li>
+        <li>No lugar do contador de segundos, uma espera com bonecos caminhando.</li>
+        <li>Em 11/12, a Victoria fez as respostas preservarem datas e divergências entre as fontes.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="n">6.6</span>Painel no Grafana <span class="date">08/12</span></h2>
+      <ul class="dots">
+        <li>Mostra se o site está no ar, quantas perguntas recebeu, onde as respostas demoram e o que os documentos não souberam responder.</li>
+        <li>Guarda só números: nunca o texto das perguntas, IPs ou contas.</li>
+        <li>Fica só no computador, na porta 3000. Na Azure, o papel é do Application Insights.</li>
+      </ul>
+    </section>
+
+    <section class="full">
+      <div class="next">
+        <h3>Próximos passos</h3>
+        <ul class="dots">
+          <li>Subir o recall da busca para passar no portão de qualidade (Q01, Q07 e Q11).</li>
+          <li>Repetir a avaliação completa com o DeepSeek depois do ajuste do revisor.</li>
+          <li>Acompanhar o gasto do crédito do DeepSeek e da Azure.</li>
+          <li>Começar as vistorias de acessibilidade.</li>
         </ul>
       </div>
     </section>
