@@ -486,7 +486,7 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
         <li><span class="date">16 a 19/11</span>E5 com limiar 0,12, projeto organizado e parquinhos. <i>(Semana 3)</i></li>
         <li><span class="date">19 a 24/11</span>Cinco agentes no assistente e o agente que lê cartazes (imagem + texto). <i>(Semana 4)</i></li>
         <li><span class="date">21 a 29/11</span>Tempo, feriados e rotas, Amigos, encontros por público e alertas com dados da SSP-DF, telas mais enxutas e o cartaz enviado pelo site. <i>(Semana 5)</i></li>
-        <li><span class="date">30/11 a 11/12</span>Testes do cartaz, respostas da LAI, site na Azure com Docker, troca para o DeepSeek e painel no Grafana. <i>(Semana 6)</i></li>
+        <li><span class="date">30/11 a 11/12</span>Testes do cartaz, respostas da LAI, site na Azure com Docker, troca para o DeepSeek, painel no Grafana e publicação também pelo Windows. <i>(Semana 6)</i></li>
       </ol>
     </section>
 
@@ -1520,6 +1520,27 @@ svg .box-red { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray
         <li>Guarda só números: nunca o texto das perguntas, IPs ou contas.</li>
         <li>Fica só no computador, na porta 3000. Na Azure, o papel é do Application Insights.</li>
       </ul>
+    </section>
+
+    <section class="full">
+      <h2><span class="n">6.7</span>Publicar pelo Windows e a aba Dúvidas hoje <span class="date">11/12</span></h2>
+      <div class="inner2">
+        <ul class="dots">
+          <li>A Victoria fez as respostas preservarem datas e divergências (PR #82) e passou as dúvidas de localização para o mapa (PR #83).</li>
+          <li>O script de publicação na Azure passou a rodar também no Windows: caminhos das pastas para o Docker, modelo E5 sem links simbólicos e o aquecimento do assistente consertado. No Windows, o <span class="mono">curl</span> mandava os acentos fora do UTF-8.</li>
+          <li>Os testes automáticos passaram nos commits do dia, e a versão foi publicada na Azure.</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Teste na Azure</th><th>Resultado</th></tr>
+            <tr><td>Horário do COP de Ceilândia</td><td class="green">Respondeu com a fonte da LAI, 10 s</td></tr>
+            <tr><td>Estádios da Secretaria (fonte nova)</td><td class="green">Listou os estádios, 8 s</td></tr>
+            <tr><td>Mensalidade de academia no Lago Sul</td><td class="green">Abstenção: não está na base</td></tr>
+            <tr><td>Quadra de vôlei em Taguatinga</td><td class="green">Levada para o mapa, 2 s</td></tr>
+          </table>
+        </div>
+      </div>
+      <p class="note">Foram só 4 perguntas, para gastar pouco do crédito: servem como checagem, não como avaliação.</p>
     </section>
 
     <section class="full">
